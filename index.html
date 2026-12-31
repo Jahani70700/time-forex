@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>داوجونز IFCM — تایمر وب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090d12;
+      --surface: #10161f;
+      --surface-high: #161e29;
+      --surface-highest: #1e2836;
+      --border: #1f2a38;
+      --border-strong: #2c3a4d;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --open: #10b981;
+      --open-bright: #34d399;
+      --open-bg: #0c2b22;
+      --open-border: #145340;
+
+      --closed: #f43f5e;
+      --closed-bright: #fb7185;
+      --closed-bg: #2d121a;
+      --closed-border: #5a2031;
+
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-bg: #2c210c;
+      --amber-border: #5c4214;
+
+      --cyan: #38bdf8;
+      --cyan-bg: #0e2638;
+      --cyan-border: #1d4c6e;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background:
+        radial-gradient(900px 420px at 50% -80px, rgba(16, 185, 129, 0.08), transparent 65%),
+        var(--bg);
+      color: var(--text-primary);
+      font-family: "Vazirmatn", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--surface-high);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      direction: ltr;
+      text-align: right;
+    }
+
+    .header-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .pill-cyan {
+      background: var(--cyan-bg);
+      border-color: var(--cyan-border);
+      color: var(--cyan);
+    }
+
+    .pill-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .grid-2 {
+        grid-template-columns: 1.15fr 1fr;
+      }
+    }
+
+    /* Hero Status Card */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 20px;
+      transition: border-color 0.25s ease;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.9;
+      transition: background 0.25s ease;
+    }
+
+    .hero.state-open {
+      border-color: var(--open-border);
+    }
+    .hero.state-open::before {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.14), transparent 70%);
+    }
+
+    .hero.state-closed {
+      border-color: var(--closed-border);
+    }
+    .hero.state-closed::before {
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.14), transparent 70%);
+    }
+
+    .hero.state-preopen {
+      border-color: var(--amber-border);
+    }
+    .hero.state-preopen::before {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.16), transparent 70%);
+    }
+
+    .hero > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      margin-bottom: 18px;
+    }
+
+    .status-badge.open {
+      background: var(--open-bg);
+      border-color: var(--open-border);
+      color: var(--open-bright);
+    }
+
+    .status-badge.closed {
+      background: var(--closed-bg);
+      border-color: var(--closed-border);
+      color: var(--closed-bright);
+    }
+
+    .status-badge.preopen {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .dot-wrap {
+      position: relative;
+      width: 10px;
+      height: 10px;
+      display: grid;
+      place-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .dot-pulse {
+      position: absolute;
+      inset: -1px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.55;
+      animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    .countdown-label {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .countdown-value {
+      font-size: clamp(2.1rem, 5vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .next-event-chip {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+    }
+
+    .pre-close-note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--amber-bright);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .pre-close-note.visible {
+      display: inline-block;
+    }
+
+    /* Clocks Card */
+    .clocks-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: space-between;
+    }
+
+    .clock-primary-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .clock-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .clock-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      direction: ltr;
+      text-align: right;
+    }
+
+    .clock-main {
+      font-size: clamp(2.15rem, 5.2vw, 2.9rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.03em;
+      margin-top: 6px;
+      line-height: 1.1;
+      text-align: right;
+    }
+
+    .persian-date {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      width: 100%;
+    }
+
+    .secondary-clocks {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 480px) {
+      .secondary-clocks {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .mini-clock {
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-clock-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .mini-clock-time {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--cyan);
+      text-align: right;
+    }
+
+    .mini-clock-time.ny {
+      color: var(--text-primary);
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* 24-hour Timeline */
+    .timeline-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+    }
+
+    .timeline-range {
+      color: var(--open-bright);
+      font-weight: 600;
+    }
+
+    .timeline-wrap {
+      direction: ltr;
+      padding: 14px 2px 4px;
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 18px;
+      background: var(--surface-highest);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      overflow: visible;
+    }
+
+    .timeline-grid-tick {
+      position: absolute;
+      top: -6px;
+      bottom: -6px;
+      width: 1px;
+      border-left: 1px dashed rgba(148, 163, 184, 0.25);
+      pointer-events: none;
+    }
+
+    .timeline-segment {
+      position: absolute;
+      top: -1px;
+      bottom: -1px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.78), rgba(52, 211, 153, 0.95), rgba(16, 185, 129, 0.78));
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .timeline-marker {
+      position: absolute;
+      top: -10px;
+      bottom: -10px;
+      width: 3px;
+      border-radius: 999px;
+      background: #ffffff;
+      transform: translateX(-50%);
+      z-index: 3;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
+    }
+
+    .timeline-marker-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--open-bright);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+    }
+
+    .timeline-marker-dot.closed {
+      background: var(--closed-bright);
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.25);
+    }
+
+    .timeline-marker-dot.preopen {
+      background: var(--amber-bright);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+    }
+
+    .timeline-marker-tag {
+      position: absolute;
+      bottom: calc(100% + 5px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-highest);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .timeline-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Weekly Schedule Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+      font-size: 0.88rem;
+    }
+
+    thead {
+      background: var(--surface-high);
+    }
+
+    th {
+      text-align: right;
+      padding: 12px 14px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.is-today {
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    tbody tr.is-today.is-closed-day {
+      background: rgba(56, 189, 248, 0.07);
+    }
+
+    .day-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .today-tag {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--open-bg);
+      border: 1px solid var(--open-border);
+      color: var(--open-bright);
+      font-weight: 700;
+    }
+
+    .today-tag.closed-today {
+      background: var(--cyan-bg);
+      border-color: var(--cyan-border);
+      color: var(--cyan);
+    }
+
+    .closed-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: var(--closed-bg);
+      color: var(--closed-bright);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .shift-tag {
+      display: inline-block;
+      margin-right: 6px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      background: var(--surface-high);
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .tehran-time-text {
+      color: var(--open-bright);
+      font-weight: 600;
+    }
+
+    .server-time-text {
+      color: var(--cyan);
+    }
+
+    /* Alerts & Overrides */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .controls-grid {
+        grid-template-columns: 0.9fr 1.25fr;
+      }
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .switch-row + .switch-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .switch-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .switch-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .switch-desc {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* Custom Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--surface-highest);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      top: 3px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--open);
+      border-color: var(--open);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+      background: var(--bg);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-high);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--surface-highest);
+      border-color: var(--text-muted);
+    }
+
+    .btn-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .btn-amber:hover {
+      background: #3a2b10;
+    }
+
+    .btn-cyan {
+      background: var(--cyan-bg);
+      border-color: var(--cyan-border);
+      color: var(--cyan);
+    }
+
+    .btn-cyan:hover {
+      background: #14334b;
+    }
+
+    select, input[type="time"] {
+      background: var(--surface-high);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    select:focus, input[type="time"]:focus {
+      border-color: var(--cyan);
+    }
+
+    input[type="time"] {
+      font-family: "JetBrains Mono", monospace;
+      direction: ltr;
+      color-scheme: dark;
+    }
+
+    .tz-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tz-field label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .editor-row {
+      display: grid;
+      grid-template-columns: 92px auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+    }
+
+    .editor-day {
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .editor-times {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .editor-times span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .editor-times.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .perm-banner {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      font-size: 0.78rem;
+      color: var(--amber-bright);
+      display: none;
+    }
+
+    .perm-banner.visible {
+      display: block;
+    }
+
+    .status-toast {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--open-bright);
+      min-height: 18px;
+    }
+
+    /* Disclaimer */
+    .disclaimer {
+      background: rgba(44, 33, 12, 0.55);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .disclaimer-icon {
+      color: var(--amber-bright);
+      font-size: 1.15rem;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .disclaimer-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--amber-bright);
+      margin-bottom: 3px;
+    }
+
+    .disclaimer-text {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      padding-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+            <path d="M12.5 5.2A14 14 0 1 0 23.5 5.2" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M18 4V7.5" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/>
+            <rect x="11" y="18.5" width="3.8" height="8" rx="1.9" fill="#10B981"/>
+            <rect x="16.1" y="14.5" width="3.8" height="12" rx="1.9" fill="#10B981"/>
+            <rect x="21.2" y="10.5" width="3.8" height="16" rx="1.9" fill="#34D399"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">داوجونز IFCM — تایمر وب</h1>
+          <div class="brand-subtitle">DJI Mini (DJIm / USD) • IFC Markets</div>
+        </div>
+      </div>
+      <div class="header-pills">
+        <span class="pill pill-cyan mono" id="headerServerPill">CET • UTC+1</span>
+        <span class="pill" id="headerDstPill">تغییر ساعت تابستانی خودکار</span>
+      </div>
+    </header>
+
+    <!-- Status + Clocks Grid -->
+    <section class="grid-2">
+      <!-- Hero Market Status -->
+      <div class="card hero state-closed" id="heroCard">
+        <div class="status-badge closed" id="statusBadge">
+          <span class="dot-wrap">
+            <span class="dot-pulse" id="statusPulse" style="display:none;"></span>
+            <span class="dot"></span>
+          </span>
+          <span id="statusText">بسته</span>
+        </div>
+
+        <div class="countdown-label" id="countdownLabel">زمان باقی‌مانده تا بازگشایی بازار</div>
+        <div class="countdown-value mono" id="countdownValue">--:--:--</div>
+        <div class="next-event-chip" id="nextEventChip">در حال محاسبه...</div>
+        <div class="pre-close-note" id="preCloseNote">کمتر از ۱ ساعت تا بسته شدن بازار باقی مانده است</div>
+      </div>
+
+      <!-- Dual / Triple Live Clocks -->
+      <div class="card clocks-card">
+        <div>
+          <div class="clock-primary-head">
+            <div>
+              <div class="clock-label">ساعت رسمی ایران (تهران)</div>
+              <div class="clock-sub" id="tehranOffsetSub">Asia/Tehran • UTC+3:30</div>
+            </div>
+            <span class="pill pill-cyan mono" id="offsetDiffPill">+2:30</span>
+          </div>
+          <div class="clock-main mono" id="tehranClock">--:--:--</div>
+          <div class="persian-date" id="tehranDate">---</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="secondary-clocks">
+          <div class="mini-clock">
+            <div class="mini-clock-top">
+              <span>سرور بروکر</span>
+              <span class="mono" id="serverAbbrBadge">CET</span>
+            </div>
+            <div class="mini-clock-time mono" id="serverClock">--:--:--</div>
+            <div class="clock-sub" id="serverOffsetSub">Europe/Berlin • UTC+1</div>
+          </div>
+
+          <div class="mini-clock">
+            <div class="mini-clock-top">
+              <span>نیویورک (ET)</span>
+              <span class="mono" id="nyAbbrBadge">EST</span>
+            </div>
+            <div class="mini-clock-time ny mono" id="nyClock">--:--:--</div>
+            <div class="clock-sub" id="nyOffsetSub">America/New_York • UTC-5</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 24-hour Visual Timeline -->
+    <section class="card">
+      <div class="section-head">
+        <div class="section-title">نمودار ۲۴ ساعته معاملات امروز (به وقت ایران)</div>
+        <div class="section-meta" id="timelineDurationMeta"></div>
+      </div>
+      <div class="timeline-summary">
+        <span class="timeline-range mono" id="timelineRangeText">--</span>
+        <span style="color: var(--text-muted);" id="timelineNowText">موقعیت فعلی در شبانه‌روز تهران</span>
+      </div>
+      <div class="timeline-wrap">
+        <div class="timeline-track" id="timelineTrack">
+          <div class="timeline-grid-tick" style="left: 25%;"></div>
+          <div class="timeline-grid-tick" style="left: 50%;"></div>
+          <div class="timeline-grid-tick" style="left: 75%;"></div>
+          <div id="timelineSegments"></div>
+          <div class="timeline-marker" id="timelineMarker" style="left: 0%;">
+            <span class="timeline-marker-tag mono" id="timelineMarkerTag">00:00</span>
+            <span class="timeline-marker-dot" id="timelineMarkerDot"></span>
+          </div>
+        </div>
+        <div class="timeline-ticks mono">
+          <span>00:00</span>
+          <span>06:00</span>
+          <span>12:00</span>
+          <span>18:00</span>
+          <span>24:00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weekly Schedule Table -->
+    <section class="card">
+      <div class="section-head">
+        <div class="section-title">برنامه هفتگی معاملات (شنبه تا جمعه)</div>
+        <div class="section-meta" id="weeklyMeta">تبدیل دقیق بر اساس ساعت سرور</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>روز هفته</th>
+              <th>ساعت معامله به وقت ایران</th>
+              <th id="thServerCol">ساعت سرور</th>
+              <th>وضعیت</th>
+            </tr>
+          </thead>
+          <tbody id="weeklyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Alerts & Manual Overrides -->
+    <section class="controls-grid">
+      <!-- Alerts Card -->
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">هشدارهای مرورگر و صدا</div>
+          <span class="pill" id="notifPermPill">وضعیت مجوز</span>
+        </div>
+
+        <div class="switch-row">
+          <div class="switch-info">
+            <span class="switch-title">هشدار ۱۵ دقیقه قبل از بازگشایی</span>
+            <span class="switch-desc">اعلان مرورگر به وقت ایران پیش از شروع بازار</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleNotifyOpen" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-row">
+          <div class="switch-info">
+            <span class="switch-title">هشدار ۱۵ دقیقه قبل از بسته شدن</span>
+            <span class="switch-desc">اعلان مرورگر پیش از پایان جلسه معاملاتی</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleNotifyClose" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-row">
+          <div class="switch-info">
+            <span class="switch-title">پخش زنگ صوتی کوتاه</span>
+            <span class="switch-desc">پخش صدای هشدار هنگام رسیدن به زمان اعلان</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleSound" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="perm-banner" id="permBanner">
+          برای نمایش اعلان دسکتاپ/موبایل، مجوز Notifications مرورگر لازم است.
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-cyan" id="btnRequestPerm">فعال‌سازی مجوز اعلان</button>
+          <button type="button" class="btn" id="btnTestAlert">تست اعلان و صدا</button>
+        </div>
+        <div class="status-toast" id="alertToast"></div>
+      </div>
+
+      <!-- Manual Overrides Card -->
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">تنظیم دستی منطقه زمانی و ساعات روزانه</div>
+          <button type="button" class="btn btn-amber" id="btnResetDefaults">بازگردانی پیش‌فرض</button>
+        </div>
+
+        <div class="tz-field">
+          <label for="brokerZoneSelect">منطقه زمانی سرور بروکر (پیش‌فرض خودکار Europe/Berlin):</label>
+          <select id="brokerZoneSelect">
+            <option value="Europe/Berlin">اروپای مرکزی — خودکار (CET/CEST • Europe/Berlin)</option>
+            <option value="Europe/Prague">پراگ — خودکار (CET/CEST • Europe/Prague)</option>
+            <option value="Etc/GMT-1">ثابت UTC+1 (زمستانی CET)</option>
+            <option value="Etc/GMT-2">ثابت UTC+2 (تابستانی CEST)</option>
+            <option value="Etc/GMT-3">ثابت UTC+3 (EEST)</option>
+            <option value="Etc/GMT">ثابت UTC+0 (GMT)</option>
+            <option value="America/New_York">نیویورک — خودکار (EST/EDT)</option>
+          </select>
+        </div>
+
+        <div class="editor-list" id="weekdayEditor"></div>
+        <div class="status-toast" id="settingsToast"></div>
+      </div>
+    </section>
+
+    <!-- Disclaimer -->
+    <section class="disclaimer">
+      <div class="disclaimer-icon" aria-hidden="true">⚠</div>
+      <div>
+        <div class="disclaimer-title">توجه به تعطیلات رسمی و مشخصات قرارداد</div>
+        <p class="disclaimer-text">
+          ساعات نمایش‌داده‌شده بر اساس برنامه استاندارد نماد DJIm در بروکر IFC Markets (دوشنبه تا جمعه، 02:00 تا 22:00 به وقت اروپای مرکزی با اعمال خودکار DST) محاسبه می‌شوند. در روزهای تعطیل رسمی بین‌المللی و آمریکا (مانند کریسمس، سال نو و روز شکرگزاری)، لطفاً ساعات دقیق و مشخصات قرارداد را مستقیماً در بخش Contract Specification پلتفرم‌های <strong>NetTradeX</strong>، <strong>MT4</strong> یا <strong>MT5</strong> بررسی کنید.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      ذخیره‌سازی تنظیمات به‌صورت محلی در مرورگر (localStorage) انجام می‌شود • تبدیل خودکار با Intl.DateTimeFormat
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "djim_ifcm_web_timer_v1";
+      const TEHRAN_TZ = "Asia/Tehran";
+      const NY_TZ = "America/New_York";
+
+      // JavaScript day indices: 0=Sun, 1=Mon, ..., 6=Sat
+      const PERSIAN_WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5];
+      const DAY_NAMES_FA = {
+        6: "شنبه",
+        0: "یکشنبه",
+        1: "دوشنبه",
+        2: "سه‌شنبه",
+        3: "چهارشنبه",
+        4: "پنجشنبه",
+        5: "جمعه",
+      };
+
+      const ZONE_META = {
+        "Europe/Berlin": { dstAware: true, label: "CET/CEST" },
+        "Europe/Prague": { dstAware: true, label: "CET/CEST" },
+        "Etc/GMT-1": { dstAware: false, label: "UTC+1" },
+        "Etc/GMT-2": { dstAware: false, label: "UTC+2" },
+        "Etc/GMT-3": { dstAware: false, label: "UTC+3" },
+        "Etc/GMT": { dstAware: false, label: "UTC+0" },
+        "America/New_York": { dstAware: true, label: "EST/EDT" },
+      };
+
+      function createDefaultSettings() {
+        const weekly = {};
+        for (const d of PERSIAN_WEEK_ORDER) {
+          const isOpen = d >= 1 && d <= 5;
+          weekly[d] = { enabled: isOpen, open: "02:00", close: "22:00" };
+        }
+        return {
+          brokerZone: "Europe/Berlin",
+          weekly,
+          notifyOpen: false,
+          notifyClose: false,
+          soundEnabled: true,
+        };
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultSettings();
+          const parsed = JSON.parse(raw);
+          const defaults = createDefaultSettings();
+          return {
+            brokerZone: ZONE_META[parsed.brokerZone] ? parsed.brokerZone : defaults.brokerZone,
+            weekly: Object.assign({}, defaults.weekly, parsed.weekly || {}),
+            notifyOpen: Boolean(parsed.notifyOpen),
+            notifyClose: Boolean(parsed.notifyClose),
+            soundEnabled: parsed.soundEnabled !== false,
+          };
+        } catch {
+          return createDefaultSettings();
+        }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+
+      let settings = loadSettings();
+      const firedAlerts = new Set();
+
+      // Timezone helpers using pure Intl.DateTimeFormat (zero hardcoded static offsets)
+      function getZonedParts(date, timeZone) {
+        const fmt = new Intl.DateTimeFormat("en-US", {
+          timeZone,
+          hour12: false,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          weekday: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        const parts = {};
+        for (const p of fmt.formatToParts(date)) {
+          if (p.type !== "literal") parts[p.type] = p.value;
+        }
+        let hour = Number(parts.hour);
+        if (hour === 24) hour = 0;
+        const wkMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+        return {
+          year: Number(parts.year),
+          month: Number(parts.month),
+          day: Number(parts.day),
+          weekday: wkMap[parts.weekday],
+          hour,
+          minute: Number(parts.minute),
+          second: Number(parts.second),
+        };
+      }
+
+      function getOffsetMinutes(date, timeZone) {
+        const p = getZonedParts(date, timeZone);
+        const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+        const roundedUtc = Math.floor(date.getTime() / 1000) * 1000;
+        return Math.round((asUtc - roundedUtc) / 60000);
+      }
+
+      function formatOffsetLabel(offsetMinutes) {
+        const sign = offsetMinutes >= 0 ? "+" : "-";
+        const abs = Math.abs(offsetMinutes);
+        const h = Math.floor(abs / 60);
+        const m = abs % 60;
+        return m === 0
+          ? `UTC${sign}${h}`
+          : `UTC${sign}${h}:${String(m).padStart(2, "0")}`;
+      }
+
+      function formatOffsetDiff(diffMinutes) {
+        const sign = diffMinutes >= 0 ? "+" : "-";
+        const abs = Math.abs(diffMinutes);
+        const h = Math.floor(abs / 60);
+        const m = abs % 60;
+        return `${sign}${h}:${String(m).padStart(2, "0")}`;
+      }
+
+      function getZoneAbbr(date, timeZone) {
+        const offsetMin = getOffsetMinutes(date, timeZone);
+        if (timeZone === "Europe/Berlin" || timeZone === "Europe/Prague") {
+          return offsetMin >= 120 ? "CEST" : "CET";
+        }
+        if (timeZone === "America/New_York") {
+          return offsetMin > -300 ? "EDT" : "EST";
+        }
+        return ZONE_META[timeZone]?.label || formatOffsetLabel(offsetMin);
+      }
+
+      function isEuropeanOrUsDstActive(date, timeZone) {
+        const janOffset = getOffsetMinutes(new Date(Date.UTC(date.getUTCFullYear(), 0, 15, 12)), timeZone);
+        const julOffset = getOffsetMinutes(new Date(Date.UTC(date.getUTCFullYear(), 6, 15, 12)), timeZone);
+        const stdOffset = Math.min(janOffset, julOffset);
+        return getOffsetMinutes(date, timeZone) > stdOffset;
+      }
+
+      // Convert a local wall-clock date/time in `timeZone` to exact UTC epoch ms
+      function zonedDateTimeToUtcMs(y, m, d, hour, minute, timeZone) {
+        let guess = Date.UTC(y, m - 1, d, hour, minute, 0);
+        // 2 iterations accurately handle DST transition edges
+        for (let i = 0; i < 2; i++) {
+          const offset = getOffsetMinutes(new Date(guess), timeZone);
+          guess = Date.UTC(y, m - 1, d, hour, minute, 0) - offset * 60000;
+        }
+        return guess;
+      }
+
+      function addDaysToYmd(y, m, d, delta) {
+        const dt = new Date(Date.UTC(y, m - 1, d + delta, 12, 0, 0));
+        return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), weekday: dt.getUTCDay() };
+      }
+
+      function parseHm(hm) {
+        const [h, m] = String(hm || "00:00").split(":").map(Number);
+        return {
+          h: Number.isFinite(h) ? Math.min(23, Math.max(0, h)) : 0,
+          m: Number.isFinite(m) ? Math.min(59, Math.max(0, m)) : 0,
+        };
+      }
+
+      function fmtHm(h, m) {
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      }
+
+      function fmtHms(h, m, s) {
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function fmtCountdown(sec) {
+        const safe = Math.max(0, Math.floor(sec));
+        const h = Math.floor(safe / 3600);
+        const m = Math.floor((safe % 3600) / 60);
+        const s = safe % 60;
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function fmtMinOfDay(min) {
+        const clamped = Math.max(0, Math.min(1440, Math.round(min)));
+        if (clamped === 1440) return "24:00";
+        return fmtHm(Math.floor(clamped / 60), clamped % 60);
+      }
+
+      function formatPersianDate(date) {
+        try {
+          return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+            timeZone: TEHRAN_TZ,
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          }).format(date);
+        } catch {
+          return "";
+        }
+      }
+
+      function buildSessionWindows(nowMs, brokerZone, daysBefore = 2, daysAfter = 10) {
+        const base = getZonedParts(new Date(nowMs), brokerZone);
+        const windows = [];
+        for (let offset = -daysBefore; offset <= daysAfter; offset++) {
+          const ymd = addDaysToYmd(base.year, base.month, base.day, offset);
+          const cfg = settings.weekly[ymd.weekday];
+          if (!cfg || !cfg.enabled) continue;
+          const openHm = parseHm(cfg.open);
+          const closeHm = parseHm(cfg.close);
+          const startMs = zonedDateTimeToUtcMs(ymd.y, ymd.m, ymd.d, openHm.h, openHm.m, brokerZone);
+          const closeMinutes = closeHm.h * 60 + closeHm.m;
+          const openMinutes = openHm.h * 60 + openHm.m;
+          const endYmd = closeMinutes > openMinutes ? ymd : addDaysToYmd(ymd.y, ymd.m, ymd.d, 1);
+          const endMs = zonedDateTimeToUtcMs(endYmd.y, endYmd.m, endYmd.d, closeHm.h, closeHm.m, brokerZone);
+          if (endMs > startMs) {
+            windows.push({ startMs, endMs });
+          }
+        }
+        return windows.sort((a, b) => a.startMs - b.startMs);
+      }
+
+      function dayDiff(y1, m1, d1, y2, m2, d2) {
+        const t1 = Date.UTC(y1, m1 - 1, d1);
+        const t2 = Date.UTC(y2, m2 - 1, d2);
+        return Math.round((t2 - t1) / 86400000);
+      }
+
+      function buildWeeklyRows(now) {
+        const brokerZone = settings.brokerZone;
+        const brokerNow = getZonedParts(now, brokerZone);
+        const tehranNow = getZonedParts(now, TEHRAN_TZ);
+
+        // Anchor to current Saturday..Friday Persian week on broker calendar
+        const daysSinceSat = (brokerNow.weekday - 6 + 7) % 7;
+        const satYmd = addDaysToYmd(brokerNow.year, brokerNow.month, brokerNow.day, -daysSinceSat);
+
+        return PERSIAN_WEEK_ORDER.map((dayIdx, i) => {
+          const ymd = addDaysToYmd(satYmd.y, satYmd.m, satYmd.d, i);
+          const cfg = settings.weekly[dayIdx];
+          const isToday = dayIdx === tehranNow.weekday;
+          if (!cfg || !cfg.enabled) {
+            return { dayIdx, isToday, enabled: false };
+          }
+          const openHm = parseHm(cfg.open);
+          const closeHm = parseHm(cfg.close);
+          const startMs = zonedDateTimeToUtcMs(ymd.y, ymd.m, ymd.d, openHm.h, openHm.m, brokerZone);
+          const isOvernight = (closeHm.h * 60 + closeHm.m) <= (openHm.h * 60 + openHm.m);
+          const endYmd = isOvernight ? addDaysToYmd(ymd.y, ymd.m, ymd.d, 1) : ymd;
+          const endMs = zonedDateTimeToUtcMs(endYmd.y, endYmd.m, endYmd.d, closeHm.h, closeHm.m, brokerZone);
+
+          const startTr = getZonedParts(new Date(startMs), TEHRAN_TZ);
+          const endTr = getZonedParts(new Date(endMs), TEHRAN_TZ);
+
+          const openShift = dayDiff(ymd.y, ymd.m, ymd.d, startTr.year, startTr.month, startTr.day);
+          const closeShift = dayDiff(ymd.y, ymd.m, ymd.d, endTr.year, endTr.month, endTr.day);
+
+          return {
+            dayIdx,
+            isToday,
+            enabled: true,
+            serverRange: `${fmtHm(openHm.h, openHm.m)} - ${fmtHm(closeHm.h, closeHm.m)}`,
+            tehranRange: `${fmtHm(startTr.hour, startTr.minute)} - ${fmtHm(endTr.hour, endTr.minute)}`,
+            openShift,
+            closeShift,
+          };
+        });
+      }
+
+      // Sound alert (Web Audio API gentle two-tone chime)
+      function playAlertChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [587.33, 880].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.16 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.16);
+            osc.stop(now + idx * 0.16 + 0.5);
+          });
+        } catch {
+          // audio blocked or unavailable
+        }
+      }
+
+      function triggerBrowserNotification(title, body) {
+        if (settings.soundEnabled) playAlertChime();
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(title, { body, dir: "rtl", lang: "fa" });
+        }
+      }
+
+      function updatePermissionUi() {
+        const pill = document.getElementById("notifPermPill");
+        const banner = document.getElementById("permBanner");
+        if (!("Notification" in window)) {
+          pill.textContent = "عدم پشتیبانی مرورگر";
+          pill.className = "pill";
+          banner.classList.remove("visible");
+          return;
+        }
+        if (Notification.permission === "granted") {
+          pill.textContent = "مجوز فعال";
+          pill.className = "pill";
+          pill.style.color = "var(--open-bright)";
+          pill.style.borderColor = "var(--open-border)";
+          pill.style.background = "var(--open-bg)";
+          banner.classList.remove("visible");
+        } else if (Notification.permission === "denied") {
+          pill.textContent = "مسدود شده";
+          pill.className = "pill";
+          pill.style.color = "var(--closed-bright)";
+          pill.style.borderColor = "var(--closed-border)";
+          pill.style.background = "var(--closed-bg)";
+          banner.classList.add("visible");
+          banner.textContent = "مجوز اعلان در تنظیمات مرورگر مسدود شده است. برای دریافت هشدار، آن را مجاز کنید.";
+        } else {
+          pill.textContent = "نیاز به مجوز";
+          pill.className = "pill pill-amber";
+          banner.classList.add("visible");
+        }
+      }
+
+      function checkAndFireUpcomingAlerts(nowMs, nextOpenMs, nextCloseMs) {
+        const leadMs = 15 * 60 * 1000;
+        if (settings.notifyOpen && nextOpenMs) {
+          const remaining = nextOpenMs - nowMs;
+          const key = `open_${nextOpenMs}`;
+          if (remaining > 0 && remaining <= leadMs && !firedAlerts.has(key)) {
+            firedAlerts.add(key);
+            const ev = getZonedParts(new Date(nextOpenMs), TEHRAN_TZ);
+            const tStr = fmtHm(ev.hour, ev.minute);
+            triggerBrowserNotification(
+              "نزدیک بازگشایی DJIm",
+              `کمتر از ۱۵ دقیقه تا بازگشایی داوجونز مینی (ساعت ${tStr} به وقت تهران).`
+            );
+            showToast("alertToast", `هشدار بازگشایی ساعت ${tStr} ارسال شد.`);
+          }
+        }
+        if (settings.notifyClose && nextCloseMs) {
+          const remaining = nextCloseMs - nowMs;
+          const key = `close_${nextCloseMs}`;
+          if (remaining > 0 && remaining <= leadMs && !firedAlerts.has(key)) {
+            firedAlerts.add(key);
+            const ev = getZonedParts(new Date(nextCloseMs), TEHRAN_TZ);
+            const tStr = fmtHm(ev.hour, ev.minute);
+            triggerBrowserNotification(
+              "نزدیک بسته شدن DJIm",
+              `کمتر از ۱۵ دقیقه تا بسته شدن داوجونز مینی (ساعت ${tStr} به وقت تهران).`
+            );
+            showToast("alertToast", `هشدار بسته شدن ساعت ${tStr} ارسال شد.`);
+          }
+        }
+      }
+
+      function showToast(id, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = msg;
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => { el.textContent = ""; }, 4000);
+      }
+
+      // Render Controls
+      function renderWeekdayEditor() {
+        const host = document.getElementById("weekdayEditor");
+        host.innerHTML = "";
+        for (const dayIdx of PERSIAN_WEEK_ORDER) {
+          const cfg = settings.weekly[dayIdx];
+          const row = document.createElement("div");
+          row.className = "editor-row";
+          row.innerHTML = `
+            <span class="editor-day">${DAY_NAMES_FA[dayIdx]}</span>
+            <label class="switch" aria-label="فعال کردن ${DAY_NAMES_FA[dayIdx]}">
+              <input type="checkbox" ${cfg.enabled ? "checked" : ""} data-day="${dayIdx}" data-field="enabled" />
+              <span class="slider"></span>
+            </label>
+            <div class="editor-times ${cfg.enabled ? "" : "disabled"}" id="times_${dayIdx}">
+              <span>از</span>
+              <input type="time" value="${cfg.open}" data-day="${dayIdx}" data-field="open" />
+              <span>تا</span>
+              <input type="time" value="${cfg.close}" data-day="${dayIdx}" data-field="close" />
+            </div>
+          `;
+          host.appendChild(row);
+        }
+
+        host.querySelectorAll("input").forEach((inp) => {
+          inp.addEventListener("change", (e) => {
+            const d = Number(e.target.dataset.day);
+            const field = e.target.dataset.field;
+            if (field === "enabled") {
+              settings.weekly[d].enabled = e.target.checked;
+              const timesDiv = document.getElementById(`times_${d}`);
+              if (timesDiv) timesDiv.classList.toggle("disabled", !e.target.checked);
+            } else {
+              settings.weekly[d][field] = e.target.value;
+            }
+            saveSettings();
+            showToast("settingsToast", "تغییرات ذخیره شد.");
+            tick();
+          });
+        });
+      }
+
+      function renderWeeklyTable(now, brokerAbbr) {
+        const tbody = document.getElementById("weeklyTableBody");
+        const rows = buildWeeklyRows(now);
+        document.getElementById("thServerCol").textContent = `ساعت سرور (${brokerAbbr})`;
+        tbody.innerHTML = rows.map((r) => {
+          const trClass = r.isToday
+            ? (r.enabled ? "is-today" : "is-today is-closed-day")
+            : "";
+          const todayBadge = r.isToday
+            ? `<span class="today-tag ${r.enabled ? "" : "closed-today"}">امروز</span>`
+            : "";
+
+          if (!r.enabled) {
+            return `
+              <tr class="${trClass}">
+                <td><div class="day-cell">${DAY_NAMES_FA[r.dayIdx]} ${todayBadge}</div></td>
+                <td><span class="closed-badge">تعطیل</span></td>
+                <td class="mono" style="color:var(--text-muted)">--:--</td>
+                <td><span class="closed-badge">بسته</span></td>
+              </tr>
+            `;
+          }
+          const shiftNote = r.closeShift > 0
+            ? `<span class="shift-tag">روز بعد</span>`
+            : (r.openShift < 0 ? `<span class="shift-tag">روز قبل</span>` : "");
+
+          return `
+            <tr class="${trClass}">
+              <td><div class="day-cell">${DAY_NAMES_FA[r.dayIdx]} ${todayBadge}</div></td>
+              <td><span class="mono tehran-time-text">${r.tehranRange}</span>${shiftNote}</td>
+              <td><span class="mono server-time-text">${r.serverRange}</span></td>
+              <td style="color:var(--open-bright);font-size:0.78rem;font-weight:600;">فعال</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      let lastRenderedMinuteKey = "";
+
+      function tick() {
+        const now = new Date();
+        const nowMs = now.getTime();
+        const brokerZone = settings.brokerZone;
+
+        const tehran = getZonedParts(now, TEHRAN_TZ);
+        const server = getZonedParts(now, brokerZone);
+        const ny = getZonedParts(now, NY_TZ);
+
+        const tehranOff = getOffsetMinutes(now, TEHRAN_TZ);
+        const serverOff = getOffsetMinutes(now, brokerZone);
+        const nyOff = getOffsetMinutes(now, NY_TZ);
+
+        const serverAbbr = getZoneAbbr(now, brokerZone);
+        const nyAbbr = getZoneAbbr(now, NY_TZ);
+        const dstAware = Boolean(ZONE_META[brokerZone]?.dstAware);
+        const dstActive = dstAware && isEuropeanOrUsDstActive(now, brokerZone);
+
+        // Update clocks
+        document.getElementById("tehranClock").textContent = fmtHms(tehran.hour, tehran.minute, tehran.second);
+        document.getElementById("serverClock").textContent = fmtHms(server.hour, server.minute, server.second);
+        document.getElementById("nyClock").textContent = fmtHms(ny.hour, ny.minute, ny.second);
+
+        document.getElementById("tehranOffsetSub").textContent = `Asia/Tehran • ${formatOffsetLabel(tehranOff)}`;
+        document.getElementById("serverOffsetSub").textContent = `${brokerZone} • ${formatOffsetLabel(serverOff)}`;
+        document.getElementById("nyOffsetSub").textContent = `America/New_York • ${formatOffsetLabel(nyOff)}`;
+        document.getElementById("serverAbbrBadge").textContent = serverAbbr;
+        document.getElementById("nyAbbrBadge").textContent = nyAbbr;
+        document.getElementById("offsetDiffPill").textContent = formatOffsetDiff(tehranOff - serverOff);
+
+        const headerServer = document.getElementById("headerServerPill");
+        headerServer.textContent = `${serverAbbr} • ${formatOffsetLabel(serverOff)}`;
+        const headerDst = document.getElementById("headerDstPill");
+        if (dstAware) {
+          headerDst.textContent = dstActive ? "ساعت تابستانی اروپا/آمریکا فعال (DST)" : "ساعت زمستانی استاندارد";
+          headerDst.className = dstActive ? "pill pill-amber" : "pill";
+        } else {
+          headerDst.textContent = "آفست دستی ثابت";
+          headerDst.className = "pill";
+        }
+
+        // Evaluate Market Windows
+        const windows = buildSessionWindows(nowMs, brokerZone);
+        const active = windows.find((w) => nowMs >= w.startMs && nowMs < w.endMs) || null;
+        const nextOpen = windows.find((w) => w.startMs > nowMs) || null;
+        const nextClose = active ? active.endMs : null;
+
+        const hero = document.getElementById("heroCard");
+        const badge = document.getElementById("statusBadge");
+        const pulse = document.getElementById("statusPulse");
+        const statusText = document.getElementById("statusText");
+        const cdLabel = document.getElementById("countdownLabel");
+        const cdVal = document.getElementById("countdownValue");
+        const nextChip = document.getElementById("nextEventChip");
+        const preCloseNote = document.getElementById("preCloseNote");
+
+        if (active) {
+          const remainSec = Math.max(0, (active.endMs - nowMs) / 1000);
+          hero.className = "card hero state-open";
+          badge.className = "status-badge open";
+          pulse.style.display = "block";
+          statusText.textContent = "باز";
+          cdLabel.textContent = "زمان باقی‌مانده تا بسته شدن بازار";
+          cdVal.textContent = fmtCountdown(remainSec);
+          const ev = getZonedParts(new Date(active.endMs), TEHRAN_TZ);
+          nextChip.textContent = `بسته شدن بعدی: ${DAY_NAMES_FA[ev.weekday]} ساعت ${fmtHm(ev.hour, ev.minute)} به وقت تهران`;
+          preCloseNote.classList.toggle("visible", remainSec <= 3600);
+        } else if (nextOpen) {
+          const remainSec = Math.max(0, (nextOpen.startMs - nowMs) / 1000);
+          const isPreOpen = remainSec <= 3600;
+          hero.className = isPreOpen ? "card hero state-preopen" : "card hero state-closed";
+          badge.className = isPreOpen ? "status-badge preopen" : "status-badge closed";
+          pulse.style.display = isPreOpen ? "block" : "none";
+          statusText.textContent = isPreOpen ? "نزدیک بازگشایی" : "بسته";
+          cdLabel.textContent = "زمان باقی‌مانده تا بازگشایی بازار";
+          cdVal.textContent = fmtCountdown(remainSec);
+          const ev = getZonedParts(new Date(nextOpen.startMs), TEHRAN_TZ);
+          nextChip.textContent = `بازگشایی بعدی: ${DAY_NAMES_FA[ev.weekday]} ساعت ${fmtHm(ev.hour, ev.minute)} به وقت تهران`;
+          preCloseNote.classList.remove("visible");
+        } else {
+          hero.className = "card hero state-closed";
+          badge.className = "status-badge closed";
+          pulse.style.display = "none";
+          statusText.textContent = "بسته";
+          cdVal.textContent = "--:--:--";
+          nextChip.textContent = "هیچ روز فعالی در برنامه تنظیم نشده است.";
+          preCloseNote.classList.remove("visible");
+        }
+
+        // Check browser notification alerts
+        checkAndFireUpcomingAlerts(nowMs, nextOpen ? nextOpen.startMs : null, nextClose);
+
+        // Today 24-hour timeline in Tehran time
+        const todayStartMs = zonedDateTimeToUtcMs(tehran.year, tehran.month, tehran.day, 0, 0, TEHRAN_TZ);
+        const tomorrow = addDaysToYmd(tehran.year, tehran.month, tehran.day, 1);
+        const todayEndMs = zonedDateTimeToUtcMs(tomorrow.y, tomorrow.m, tomorrow.d, 0, 0, TEHRAN_TZ);
+
+        const segHost = document.getElementById("timelineSegments");
+        const segments = [];
+        let totalActiveMin = 0;
+        for (const w of windows) {
+          const ovStart = Math.max(w.startMs, todayStartMs);
+          const ovEnd = Math.min(w.endMs, todayEndMs);
+          if (ovEnd > ovStart) {
+            const startMin = (ovStart - todayStartMs) / 60000;
+            const endMin = (ovEnd - todayStartMs) / 60000;
+            segments.push({ startMin, endMin });
+            totalActiveMin += (ovEnd - ovStart) / 60000;
+          }
+        }
+
+        segHost.innerHTML = segments.map((s) => {
+          const leftPct = (s.startMin / 1440) * 100;
+          const widthPct = Math.max(0.6, ((s.endMin - s.startMin) / 1440) * 100);
+          return `<div class="timeline-segment" style="left:${leftPct}%;width:${widthPct}%;"></div>`;
+        }).join("");
+
+        const curMin = Math.max(0, Math.min(1440, (nowMs - todayStartMs) / 60000));
+        const curPct = (curMin / 1440) * 100;
+        const marker = document.getElementById("timelineMarker");
+        const markerDot = document.getElementById("timelineMarkerDot");
+        const markerTag = document.getElementById("timelineMarkerTag");
+        marker.style.left = `${curPct}%`;
+        markerTag.textContent = fmtHm(tehran.hour, tehran.minute);
+        const isPreOpenNow = !active && nextOpen && (nextOpen.startMs - nowMs) <= 3600000;
+        markerDot.className = "timeline-marker-dot " + (active ? "" : (isPreOpenNow ? "preopen" : "closed"));
+
+        const rangeText = document.getElementById("timelineRangeText");
+        const durMeta = document.getElementById("timelineDurationMeta");
+        if (segments.length > 0) {
+          rangeText.textContent = segments
+            .map((s) => `${fmtMinOfDay(s.startMin)} - ${fmtMinOfDay(s.endMin)}`)
+            .join("  |  ");
+          rangeText.style.color = "var(--open-bright)";
+          const h = Math.floor(Math.round(totalActiveMin) / 60);
+          const m = Math.round(totalActiveMin) % 60;
+          durMeta.textContent = `مدت امروز: ${m === 0 ? h : `${h}:${String(m).padStart(2, "0")}`} ساعت`;
+        } else {
+          rangeText.textContent = "امروز بازار تعطیل است";
+          rangeText.style.color = "var(--text-muted)";
+          durMeta.textContent = "";
+        }
+
+        // Refresh Persian date and weekly table once per minute or after changes
+        const minuteKey = `${tehran.year}-${tehran.month}-${tehran.day}-${tehran.hour}-${tehran.minute}-${brokerZone}-${serverAbbr}`;
+        if (minuteKey !== lastRenderedMinuteKey) {
+          lastRenderedMinuteKey = minuteKey;
+          document.getElementById("tehranDate").textContent = formatPersianDate(now);
+          renderWeeklyTable(now, serverAbbr);
+          document.getElementById("weeklyMeta").textContent = `تبدیل خودکار ${serverAbbr} (${formatOffsetLabel(serverOff)}) به وقت ایران`;
+        }
+      }
+
+      // Wire controls
+      const tzSelect = document.getElementById("brokerZoneSelect");
+      tzSelect.value = settings.brokerZone;
+      tzSelect.addEventListener("change", (e) => {
+        settings.brokerZone = e.target.value;
+        saveSettings();
+        lastRenderedMinuteKey = "";
+        showToast("settingsToast", "منطقه زمانی سرور به‌روزرسانی شد.");
+        tick();
+      });
+
+      const toggleOpen = document.getElementById("toggleNotifyOpen");
+      const toggleClose = document.getElementById("toggleNotifyClose");
+      const toggleSound = document.getElementById("toggleSound");
+      toggleOpen.checked = settings.notifyOpen;
+      toggleClose.checked = settings.notifyClose;
+      toggleSound.checked = settings.soundEnabled;
+
+      async function ensurePermissionIfNeeded() {
+        if ("Notification" in window && Notification.permission === "default") {
+          await Notification.requestPermission();
+          updatePermissionUi();
+        }
+      }
+
+      toggleOpen.addEventListener("change", async (e) => {
+        if (e.target.checked) await ensurePermissionIfNeeded();
+        settings.notifyOpen = e.target.checked;
+        saveSettings();
+      });
+
+      toggleClose.addEventListener("change", async (e) => {
+        if (e.target.checked) await ensurePermissionIfNeeded();
+        settings.notifyClose = e.target.checked;
+        saveSettings();
+      });
+
+      toggleSound.addEventListener("change", (e) => {
+        settings.soundEnabled = e.target.checked;
+        saveSettings();
+      });
+
+      document.getElementById("btnRequestPerm").addEventListener("click", async () => {
+        if (!("Notification" in window)) {
+          showToast("alertToast", "مرورگر شما از اعلان‌ها پشتیبانی نمی‌کند.");
+          return;
+        }
+        const res = await Notification.requestPermission();
+        updatePermissionUi();
+        showToast("alertToast", res === "granted" ? "مجوز اعلان با موفقیت فعال شد." : "مجوز اعلان داده نشد.");
+      });
+
+      document.getElementById("btnTestAlert").addEventListener("click", async () => {
+        await ensurePermissionIfNeeded();
+        triggerBrowserNotification("تست داوجونز IFCM — تایمر وب", "اعلان و هشدار صوتی با موفقیت فعال هستند.");
+        showToast("alertToast", "تست اعلان و صدا اجرا شد.");
+      });
+
+      document.getElementById("btnResetDefaults").addEventListener("click", () => {
+        settings = createDefaultSettings();
+        saveSettings();
+        tzSelect.value = settings.brokerZone;
+        toggleOpen.checked = settings.notifyOpen;
+        toggleClose.checked = settings.notifyClose;
+        toggleSound.checked = settings.soundEnabled;
+        renderWeekdayEditor();
+        lastRenderedMinuteKey = "";
+        showToast("settingsToast", "تنظیمات به پیش‌فرض IFC Markets بازگردانده شد.");
+        tick();
+      });
+
+      renderWeekdayEditor();
+      updatePermissionUi();
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>
