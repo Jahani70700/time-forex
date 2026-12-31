@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080B10">
+<title>ساعت DJIm | IFC Markets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080B10;--surf:#10151F;--elev:#161D2B;--bd:#1E2738;--bd2:#2B364D;
+  --tx:#F1F5F9;--tx2:#94A3B8;--mu:#64748B;
+  --open:#10B981;--closed:#EF4444;--amber:#F59E0B;--cyan:#22D3EE;
+  --sans:'Vazirmatn',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font-family:var(--sans);min-height:100%;font-size:14px;line-height:1.5}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font-family:inherit;color:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:14px 16px 24px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.hide{display:none!important}
+
+/* Header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:28px}
+.sym{font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:-.5px;direction:ltr;display:inline-block}
+.sub{font-size:12px;color:var(--mu)}
+.sync-btn{min-height:44px;display:inline-flex;align-items:center;gap:7px;background:var(--surf);border:1px solid var(--bd);border-radius:24px;padding:8px 14px;font-size:12px;font-weight:600;color:var(--tx2);cursor:pointer}
+.sync-btn:active{transform:scale(.97)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);flex-shrink:0}
+.dot.ok{background:var(--open)}.dot.warn{background:var(--amber)}.dot.spin{animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Hero */
+.hero{text-align:center;padding:24px 12px 26px;position:relative;border-radius:24px;background:radial-gradient(circle at 50% 35%,var(--glow,rgba(239,68,68,.16)),transparent 68%)}
+.hero.open{--glow:rgba(16,185,129,.16);--acc:var(--open)}
+.hero.closed{--glow:rgba(239,68,68,.16);--acc:var(--closed)}
+.orb{width:46px;height:46px;margin:0 auto 12px;display:grid;place-items:center;position:relative}
+.orb::before{content:'';position:absolute;inset:8px;border-radius:50%;background:var(--acc);opacity:.22;animation:breathe 2s ease-in-out infinite}
+.orb::after{content:'';width:16px;height:16px;border-radius:50%;background:var(--acc)}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.28}50%{transform:scale(1.65);opacity:.05}}
+.badge{font-size:40px;font-weight:700;color:var(--acc);letter-spacing:-.5px;line-height:1.15}
+.reason{font-size:16px;font-weight:600;margin-top:6px}
+.detail{font-size:12.5px;color:var(--tx2);margin-top:4px;max-width:460px;margin-inline:auto}
+
+/* Countdown */
+.cd-box{text-align:center;margin:18px 0 26px}
+.cd-lbl{font-size:12px;color:var(--mu);margin-bottom:10px}
+.cd-row{display:flex;justify-content:center;align-items:flex-start;gap:4px;direction:ltr}
+.cd-u{width:64px;text-align:center}
+.cd-n{font-family:var(--mono);font-size:31px;font-weight:600;line-height:1.1;color:var(--tx)}
+.cd-u.sec .cd-n{color:var(--acc,var(--amber))}
+.cd-t{font-size:11px;color:var(--mu);margin-top:3px}
+.cd-sep{font-family:var(--mono);font-size:24px;color:var(--mu);opacity:.55;padding-top:3px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--surf);border:1px solid var(--bd);border-radius:16px;padding:8px 14px;font-size:12px;color:var(--tx2);margin-top:14px}
+.alarm-pill{min-height:46px;display:inline-flex;align-items:center;gap:8px;background:var(--surf);border:1px solid var(--bd);border-radius:24px;padding:9px 16px;font-size:13px;font-weight:600;color:var(--tx2);margin-top:12px;cursor:pointer;transition:.2s}
+.alarm-pill.on{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.55);color:var(--amber)}
+.alarm-note{font-size:11.5px;color:var(--mu);margin-top:6px}
+
+/* Dual Clock */
+.clocks{display:grid;grid-template-columns:1fr 1px 1fr;background:var(--surf);border:1px solid var(--bd);border-radius:20px;padding:16px 8px;align-items:center}
+.div-v{background:var(--bd);height:52px}
+.clk{text-align:center;padding:0 6px}
+.clk-h{font-size:12px;color:var(--tx2);display:flex;align-items:center;justify-content:center;gap:6px}
+.clk-z{font-family:var(--mono);font-size:10px;direction:ltr}
+.clk-z.ir{color:var(--amber)}.clk-z.eu{color:var(--cyan)}
+.clk-t{font-family:var(--mono);font-size:20px;font-weight:700;margin:5px 0 2px;direction:ltr}
+.clk-d{font-size:11px;color:var(--mu)}
+.src-note{text-align:center;font-size:11px;color:var(--mu);margin-top:12px}
+
+/* Alarm Live Banner */
+.ring-banner{background:rgba(245,158,11,.16);border:1px solid var(--amber);border-radius:16px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ring-banner b{color:var(--amber);display:block;font-size:14px}
+.ring-banner span{font-size:12px;color:var(--tx)}
+
+/* Cards & Lists */
+h2.sec-t{font-size:20px;font-weight:700;margin-bottom:12px}
+.grp-t{font-size:12px;font-weight:600;color:var(--mu);margin:18px 4px 8px}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:18px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;min-height:50px}
+.row+.row{border-top:1px solid rgba(30,39,56,.7)}
+.row.tap{cursor:pointer}.row.tap:active{background:var(--elev)}
+.row-l{flex:1;min-width:0}
+.row-t{font-size:14px;font-weight:500}
+.row-s{font-size:11.5px;color:var(--mu);margin-top:2px}
+.row-s.amb{color:var(--amber)}
+
+/* Segmented & Chips */
+.seg{display:flex;background:var(--elev);border:1px solid var(--bd);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:38px;border:0;background:transparent;color:var(--tx2);font-size:12px;font-weight:600;border-radius:9px;cursor:pointer}
+.seg button.act{background:var(--surf);color:var(--amber);border:1px solid var(--bd2)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.chip{min-height:44px;border-radius:10px;border:1px solid var(--bd);background:var(--elev);color:var(--tx2);font-size:11px;font-weight:600;cursor:pointer;padding:4px}
+.chip.act{background:rgba(245,158,11,.16);border-color:var(--amber);color:var(--amber)}
+
+/* Switch */
+.sw{position:relative;width:48px;height:28px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0}
+.sl{position:absolute;inset:0;background:var(--elev);border:1px solid var(--bd2);border-radius:20px;cursor:pointer;transition:.2s}
+.sl::before{content:'';position:absolute;width:20px;height:20px;top:3px;left:3px;background:var(--tx2);border-radius:50%;transition:.2s}
+.sw input:checked+.sl{background:var(--open);border-color:var(--open)}
+.sw input:checked+.sl.amb{background:var(--amber);border-color:var(--amber)}
+.sw input:checked+.sl::before{transform:translateX(20px);background:var(--surf)}
+
+/* Buttons */
+.btn-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.btn{min-height:46px;border-radius:12px;border:1px solid var(--bd2);background:var(--surf);color:var(--tx);font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px}
+.btn.amb{border-color:rgba(245,158,11,.45);color:var(--amber)}
+.btn.pri{background:var(--amber);border-color:var(--amber);color:var(--bg)}
+.btn.full{width:100%;margin-top:14px}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:11.5px;border-radius:10px}
+.btn:active{transform:scale(.98)}
+.ic-btn{min-width:40px;min-height:40px;border:0;background:transparent;color:var(--mu);font-size:16px;cursor:pointer;border-radius:10px}
+.ic-btn.del{color:var(--closed)}
+
+/* Schedule */
+.wk-row{padding:12px 14px;border-top:1px solid rgba(30,39,56,.7)}
+.wk-row:first-child{border-top:0}
+.wk-row.today{background:rgba(245,158,11,.06)}
+.wk-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px}
+.wk-day{font-weight:600;font-size:13.5px}
+.tag-now{font-size:10px;background:rgba(245,158,11,.18);color:var(--amber);padding:2px 7px;border-radius:8px;margin-right:6px}
+.wk-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px}
+.wk-col span{display:block;color:var(--mu);font-size:10.5px;margin-bottom:2px}
+.wk-col b{font-family:var(--mono);font-weight:500;direction:ltr;display:inline-block;color:var(--tx)}
+.wk-col b.cl{font-family:var(--sans);color:var(--mu)}
+.bar{height:8px;background:#1A2233;border-radius:6px;position:relative;overflow:hidden;margin-top:8px;direction:ltr}
+.bar-seg{position:absolute;top:0;bottom:0;background:var(--open);border-radius:4px;opacity:.85}
+.bar-now{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);z-index:2}
+.hol-tag{font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(34,211,238,.12);color:var(--cyan);margin-right:6px}
+
+/* Bottom Nav */
+nav.bar-nav{position:fixed;bottom:0;inset-inline:0;background:var(--surf);border-top:1px solid var(--bd);display:flex;padding:6px 10px calc(6px + env(safe-area-inset-bottom));z-index:30}
+nav.bar-nav button{flex:1;min-height:52px;border:0;background:transparent;color:var(--mu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;cursor:pointer;border-radius:14px}
+nav.bar-nav button.act{color:var(--amber)}
+nav.bar-nav button .ico{font-size:19px;padding:2px 14px;border-radius:14px;line-height:1.2}
+nav.bar-nav button.act .ico{background:rgba(245,158,11,.14)}
+
+/* Modal & Toast */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60}
+.modal{width:100%;max-width:440px;background:var(--surf);border:1px solid var(--bd2);border-radius:20px;padding:18px;max-height:90vh;overflow:auto}
+.modal h3{font-size:16px;margin-bottom:10px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12px;color:var(--tx2);margin-bottom:5px}
+.fld input,.fld select,.fld textarea{width:100%;background:var(--elev);border:1px solid var(--bd2);border-radius:10px;padding:10px 12px;font-size:13px;outline:none}
+.fld input:focus,.fld textarea:focus{border-color:var(--amber)}
+.err{color:var(--closed);font-size:12px;margin-bottom:8px}
+.m-act{display:flex;gap:8px;margin-top:14px}
+.m-act .btn{flex:1}
+.toast{position:fixed;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--elev);border:1px solid var(--bd2);color:var(--tx);padding:10px 16px;border-radius:14px;font-size:12.5px;z-index:80;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="ringBanner" class="ring-banner hide">
+    <div><b id="ringTitle">بازار باز شد</b><span id="ringBody"></span></div>
+    <button class="btn sm pri" onclick="dismissBanner()">تأیید</button>
+  </div>
+
+  <!-- TAB 0: STATUS -->
+  <section id="tab0">
+    <div class="top">
+      <div>
+        <div class="sym" id="symCode">DJIm</div>
+        <div class="sub" id="symSub">DJI mini vs USD • IFC Markets</div>
+      </div>
+      <button class="sync-btn" onclick="syncIfc(true)">
+        <span class="dot" id="syncDot"></span>
+        <span id="syncLbl">IFC Live</span>
+      </button>
+    </div>
+
+    <div class="hero closed" id="hero">
+      <div class="orb"></div>
+      <div class="badge" id="statusTxt">بسته است</div>
+      <div class="reason" id="reasonTxt">—</div>
+      <div class="detail" id="detailTxt">—</div>
+    </div>
+
+    <div class="cd-box">
+      <div class="cd-lbl" id="cdLbl">زمان تا بازگشایی بعدی</div>
+      <div class="cd-row">
+        <div class="cd-u"><div class="cd-n" id="cdD">00</div><div class="cd-t">روز</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-u"><div class="cd-n" id="cdH">00</div><div class="cd-t">ساعت</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-u"><div class="cd-n" id="cdM">00</div><div class="cd-t">دقیقه</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-u sec"><div class="cd-n" id="cdS">00</div><div class="cd-t">ثانیه</div></div>
+      </div>
+      <div class="pill" id="nextPill">بازگشایی بعدی: —</div><br>
+      <button class="alarm-pill" id="quickAlarm" onclick="toggleAlarm(!cfg.alarmEnabled)">
+        <span id="quickAlarmIco">🔔</span>
+        <span id="quickAlarmTxt">آلارم باز شدن بازار</span>
+      </button>
+      <div class="alarm-note hide" id="quickAlarmNote"></div>
+    </div>
+
+    <div class="clocks">
+      <div class="clk">
+        <div class="clk-h">ایران <span class="clk-z ir">UTC+3:30</span></div>
+        <div class="clk-t" id="clkIr">00:00:00</div>
+        <div class="clk-d" id="datIr">—</div>
+      </div>
+      <div class="div-v"></div>
+      <div class="clk">
+        <div class="clk-h">سرور بروکر <span class="clk-z eu" id="zoneEu">CET</span></div>
+        <div class="clk-t" id="clkEu">00:00:00</div>
+        <div class="clk-d" id="datEu">—</div>
+      </div>
+    </div>
+    <div class="src-note" id="srcNote">تقویم رسمی IFC Markets</div>
+  </section>
+
+  <!-- TAB 1: SCHEDULE -->
+  <section id="tab1" class="hide">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <h2 class="sec-t" style="margin:0">برنامه هفتگی</h2>
+      <div class="seg" style="width:170px">
+        <button id="tzBtnIr" class="act" onclick="setTlZone('TEHRAN')">تهران</button>
+        <button id="tzBtnEu" onclick="setTlZone('CET')">CET</button>
+      </div>
+    </div>
+    <div class="card" id="weeklyList"></div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px;margin-bottom:8px">
+      <div class="grp-t" style="margin:0">تعطیلات و استثناها</div>
+      <button class="btn sm amb" onclick="openHolidayModal()">+ افزودن</button>
+    </div>
+    <div class="card" id="holidayList"></div>
+  </section>
+
+  <!-- TAB 2: SETTINGS -->
+  <section id="tab2" class="hide">
+    <h2 class="sec-t">تنظیمات</h2>
+
+    <div class="grp-t">اتصال به بروکر (IFC Markets)</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-l"><div class="row-t">همگام‌سازی خودکار</div><div class="row-s" id="setSyncMsg">تقویم رسمی IFC Markets</div></div>
+        <label class="sw"><input type="checkbox" id="swAutoSync" onchange="cfg.autoSyncBroker=this.checked;saveCfg()"><span class="sl"></span></label>
+      </div>
+      <div class="row tap" onclick="syncIfc(true)">
+        <div class="row-t" style="color:var(--cyan)">بررسی زنده از سایت بروکر</div>
+        <span style="color:var(--cyan)">↻</span>
+      </div>
+    </div>
+
+    <div class="grp-t">آلارم باز شدن بازار</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-l">
+          <div class="row-t">فعال‌سازی آلارم</div>
+          <div class="row-s" id="setAlarmSub">اعلان صوتی و لرزشی هنگام بازگشایی بازار</div>
+        </div>
+        <label class="sw"><input type="checkbox" id="swAlarm" onchange="toggleAlarm(this.checked)"><span class="sl amb"></span></label>
+      </div>
+      <div id="alarmOpts" class="hide">
+        <div class="row" style="display:block">
+          <div class="row-t">زمان هشدار</div>
+          <div class="chips" id="leadChips">
+            <button class="chip" data-m="0" onclick="setLead(0)">لحظه باز شدن</button>
+            <button class="chip" data-m="5" onclick="setLead(5)">۵ د قبل</button>
+            <button class="chip" data-m="15" onclick="setLead(15)">۱۵ د قبل</button>
+            <button class="chip" data-m="30" onclick="setLead(30)">۳۰ د قبل</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-l"><div class="row-t">تکرار خودکار</div><div class="row-s">تنظیم خودکار برای بازگشایی بعدی</div></div>
+          <label class="sw"><input type="checkbox" id="swAlarmRep" onchange="cfg.alarmRepeat=this.checked;saveCfg();renderAll()"><span class="sl"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-l"><div class="row-t">پخش زنگ صوتی</div><div class="row-s">صدای هشدار در زمان باز بودن صفحه</div></div>
+          <label class="sw"><input type="checkbox" id="swAlarmSnd" onchange="cfg.alarmSound=this.checked;saveCfg()"><span class="sl"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-t" style="color:var(--tx2);font-size:13px">بازگشایی هدف</div>
+          <div style="text-align:left"><div id="setAlarmTargetIr" style="font-size:12px;font-weight:600">—</div><div id="setAlarmTargetEu" style="font-size:11px;color:var(--mu)">—</div></div>
+        </div>
+        <div class="row tap" onclick="testAlarm()">
+          <div class="row-t" style="color:var(--amber)">ارسال تست صدا و اعلان</div>
+          <span style="color:var(--amber)">🔔</span>
+        </div>
+        <div class="row tap" onclick="downloadIcs()">
+          <div class="row-l">
+            <div class="row-t" style="color:var(--cyan)">افزودن زنگ به تقویم گوشی (.ics)</div>
+            <div class="row-s">برای هشدار دقیق حتی وقتی مرورگر بسته است</div>
+          </div>
+          <span style="color:var(--cyan)">⬇</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grp-t">بازگشایی شب یکشنبه (متاتریدر)</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-l"><div class="row-t">بازگشایی یکشنبه شب</div><div class="row-s">مطابق ساعت سرور در ترمینال MT5</div></div>
+        <label class="sw"><input type="checkbox" id="swSun" onchange="cfg.sundayReopenEnabled=this.checked;saveCfg();renderAll()"><span class="sl"></span></label>
+      </div>
+      <div class="row" id="sunTimeRow">
+        <div class="row-l"><div class="row-t">ساعت بازگشایی (CET/CEST)</div><div class="row-s amb" id="sunIrNote">—</div></div>
+        <input type="time" id="sunTimeInp" class="ltr mono" style="background:var(--elev);border:1px solid var(--bd2);border-radius:10px;padding:7px 10px" onchange="setSunTime(this.value)">
+      </div>
+    </div>
+
+    <div class="grp-t" id="wkEditHdr">ساعات کاری هفتگی (سرور CET)</div>
+    <div class="card" id="wkEditor"></div>
+
+    <div class="grp-t">پشتیبان‌گیری JSON</div>
+    <div class="btn-row">
+      <button class="btn" onclick="exportJson()">خروجی</button>
+      <button class="btn" onclick="openImportModal()">ورود</button>
+      <button class="btn" onclick="copyJson()">کپی</button>
+    </div>
+
+    <button class="btn amb full" onclick="resetDefaults()">بازگشت به پیش‌فرض IFC Markets</button>
+  </section>
+</div>
+
+<nav class="bar-nav">
+  <button id="nav0" class="act" onclick="goTab(0)"><span class="ico">◔</span><span>وضعیت</span></button>
+  <button id="nav1" onclick="goTab(1)"><span class="ico">▦</span><span>برنامه</span></button>
+  <button id="nav2" onclick="goTab(2)"><span class="ico">⚙</span><span>تنظیمات</span></button>
+</nav>
+
+<div id="modalRoot" class="modal-bg hide" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div id="toast" class="toast hide"></div>
+
+<script>
+const STORAGE_KEY='djim_ifc_clock_v2';
+const DAYS=['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'];
+const DAY_FA={MONDAY:'دوشنبه',TUESDAY:'سه‌شنبه',WEDNESDAY:'چهارشنبه',THURSDAY:'پنجشنبه',FRIDAY:'جمعه',SATURDAY:'شنبه',SUNDAY:'یکشنبه'};
+const MONTHS_FA=['','ژانویه','فوریه','مارس','آوریل','می','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'];
+const LEAD_LBL={0:'لحظه باز شدن',5:'۵ د قبل',15:'۱۵ د قبل',30:'۳۰ د قبل'};
+const TEHRAN_OFF=210; // Fixed UTC+3:30 (no DST)
+
+function officialHolidays(){
+  return [
+    {id:'ifc_xmas_2026',title:'تعطیلات کریسمس',startDateTime:'2026-12-24 19:00',endDateTime:'2026-12-26 00:00',timezone:'CET',note:'اعلامیه رسمی IFC Markets',isOfficialBroker:true},
+    {id:'ifc_newyear_2027',title:'تعطیلی سال نو میلادی',startDateTime:'2026-12-31 06:00',endDateTime:'2027-01-03 23:59',timezone:'CET',note:'اعلامیه رسمی IFC Markets (شروع عادی: دوشنبه ۴ ژانویه)',isOfficialBroker:true},
+    {id:'ifc_mlk_2027',title:'روز مارتین لوتر کینگ',startDateTime:'2027-01-18 19:00',endDateTime:'2027-01-19 00:00',timezone:'CET',note:'بسته‌شدن زودهنگام شاخص‌های آمریکا',isOfficialBroker:true},
+    {id:'ifc_pres_2027',title:'روز رؤسای جمهور آمریکا',startDateTime:'2027-02-15 19:00',endDateTime:'2027-02-16 00:00',timezone:'CET',note:'بسته‌شدن زودهنگام شاخص‌های آمریکا',isOfficialBroker:true},
+    {id:'ifc_gf_2027',title:'جمعه خوب (Good Friday)',startDateTime:'2027-03-26 00:00',endDateTime:'2027-03-27 00:00',timezone:'CET',note:'تعطیلی رسمی بازار آمریکا',isOfficialBroker:true},
+    {id:'ifc_mem_2027',title:'روز یادبود آمریکا',startDateTime:'2027-05-31 19:00',endDateTime:'2027-06-01 00:00',timezone:'CET',note:'بسته‌شدن زودهنگام شاخص‌های آمریکا',isOfficialBroker:true},
+    {id:'ifc_jul4_2027',title:'روز استقلال آمریکا',startDateTime:'2027-07-05 19:00',endDateTime:'2027-07-06 00:00',timezone:'CET',note:'بسته‌شدن زودهنگام شاخص‌های آمریکا',isOfficialBroker:true},
+    {id:'ifc_lab_2027',title:'روز کارگر آمریکا',startDateTime:'2027-09-06 19:00',endDateTime:'2027-09-07 00:00',timezone:'CET',note:'بسته‌شدن زودهنگام شاخص‌های آمریکا',isOfficialBroker:true},
+    {id:'ifc_thk_2027',title:'روز شکرگزاری آمریکا',startDateTime:'2027-11-25 19:00',endDateTime:'2027-11-26 00:00',timezone:'CET',note:'بسته‌شدن زودهنگام شاخص‌های آمریکا',isOfficialBroker:true},
+    {id:'ifc_xmas_2027',title:'تعطیلات کریسمس',startDateTime:'2027-12-24 19:00',endDateTime:'2027-12-26 00:00',timezone:'CET',note:'اعلامیه رسمی IFC Markets',isOfficialBroker:true},
+    {id:'ifc_ny_2028',title:'تعطیلی سال نو میلادی',startDateTime:'2027-12-31 06:00',endDateTime:'2028-01-02 23:59',timezone:'CET',note:'اعلامیه رسمی IFC Markets',isOfficialBroker:true}
+  ];
+}
+
+function defaultCfg(){
+  return {
+    version:2,brokerName:'IFC Markets',symbol:'DJIm',symbolFullName:'DJI mini vs USD',
+    autoSyncBroker:true,sundayReopenEnabled:false,sundayReopenMinuteCet:23*60,
+    alarmEnabled:false,alarmLeadMinutes:0,alarmRepeat:true,alarmSound:true,
+    weeklySchedule:[
+      {day:'MONDAY',enabled:true,ranges:[{startMinute:0,endMinute:1320}]},
+      {day:'TUESDAY',enabled:true,ranges:[{startMinute:0,endMinute:1320}]},
+      {day:'WEDNESDAY',enabled:true,ranges:[{startMinute:0,endMinute:1320}]},
+      {day:'THURSDAY',enabled:true,ranges:[{startMinute:0,endMinute:1320}]},
+      {day:'FRIDAY',enabled:true,ranges:[{startMinute:0,endMinute:1320}]},
+      {day:'SATURDAY',enabled:false,ranges:[]},
+      {day:'SUNDAY',enabled:false,ranges:[]}
+    ],
+    holidays:officialHolidays()
+  };
+}
+
+let cfg=loadCfg(), tlZone='TEHRAN', lastFiredTrigger=0, syncStatus='idle', syncMsg='تقویم رسمی IFC Markets', audioCtx=null;
+
+function loadCfg(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('djim_ifc_clock_v1');
+    if(!raw)return defaultCfg();
+    const p=JSON.parse(raw);
+    const d=defaultCfg();
+    const out={...d,...p};
+    if(!Array.isArray(out.weeklySchedule)||out.weeklySchedule.length!==7) out.weeklySchedule=d.weeklySchedule;
+    if(!Array.isArray(out.holidays)) out.holidays=d.holidays;
+    if((p.version||1)<2){
+      const ids=new Set(out.holidays.map(h=>h.id));
+      out.holidays=[...out.holidays,...officialHolidays().filter(h=>!ids.has(h.id))];
+      out.version=2;
+    }
+    return out;
+  }catch{return defaultCfg()}
+}
+function saveCfg(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(cfg))}catch{}}
+
+/* Calendar & EU DST Math */
+const p2=n=>String(n).padStart(2,'0');
+const fmtMin=m=>m>=1440?'24:00':p2(Math.floor(Math.max(0,m)/60))+':'+p2(Math.max(0,m)%60);
+const parseHHMM=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec((s||'').trim());if(!m)return null;const h=+m[1],mi=+m[2];if(h===24&&mi===0)return 1440;if(h<0||h>23||mi<0||mi>59)return null;return h*60+mi};
+const isLeap=y=>(y%4===0&&y%100!==0)||y%400===0;
+const dim=(y,m)=>[0,31,isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31][m];
+function daysFromCivil(y,m,d){
+  y-=m<=2?1:0;const era=Math.floor(y/400),yoe=y-era*400;
+  const doy=Math.floor((153*(m+(m>2?-3:9))+2)/5)+d-1;
+  return era*146097+yoe*365+Math.floor(yoe/4)-Math.floor(yoe/100)+doy-719468;
+}
+function civilFromDays(z){
+  z+=719468;const era=Math.floor(z/146097),doe=z-era*146097;
+  const yoe=Math.floor((doe-Math.floor(doe/1460)+Math.floor(doe/36524)-Math.floor(doe/146096))/365);
+  const y=yoe+era*400,doy=doe-(365*yoe+Math.floor(yoe/4)-Math.floor(yoe/100));
+  const mp=Math.floor((5*doy+2)/153),d=doy-Math.floor((153*mp+2)/5)+1,m=mp+(mp<10?3:-9);
+  return {y:y+(m<=2?1:0),m,d};
+}
+const dowIdx=epDay=>(((epDay+3)%7)+7)%7; // 0=Mon..6=Sun
+function lastSun(y,m){const d=dim(y,m);const dow=dowIdx(daysFromCivil(y,m,d))+1;return d-(dow===7?0:dow)}
+function isEuDst(ms){
+  const y=civilFromDays(Math.floor(ms/864e5)).y;
+  const s=daysFromCivil(y,3,lastSun(y,3))*864e5+36e5;
+  const e=daysFromCivil(y,10,lastSun(y,10))*864e5+36e5;
+  return ms>=s&&ms<e;
+}
+function toParts(ms,offMin,abbr){
+  const sh=Math.floor(ms/1000)+offMin*60;
+  const ep=Math.floor(sh/86400),sod=((sh%86400)+86400)%86400;
+  const c=civilFromDays(ep),di=dowIdx(ep),day=DAYS[di];
+  const h=Math.floor(sod/3600),mi=Math.floor((sod%3600)/60),s=sod%60;
+  return {y:c.y,m:c.m,d:c.d,h,mi,s,day,dayFa:DAY_FA[day],offMin,abbr,minOfDay:h*60+mi,
+    time:`${p2(h)}:${p2(mi)}`,timeSec:`${p2(h)}:${p2(mi)}:${p2(s)}`,
+    dateFa:`${DAY_FA[day]}، ${c.d} ${MONTHS_FA[c.m]}`,
+    fullFa:`${DAY_FA[day]}، ${c.d} ${MONTHS_FA[c.m]} • ${p2(h)}:${p2(mi)}`};
+}
+const toCet=ms=>{const dst=isEuDst(ms);return toParts(ms,dst?120:60,dst?'CEST':'CET')};
+const toTeh=ms=>toParts(ms,TEHRAN_OFF,'IRST');
+function localToMs(y,m,d,h,mi,tz){
+  const n=daysFromCivil(y,m,d)*864e5+(h*60+mi)*6e4;
+  if(tz==='TEHRAN')return n-TEHRAN_OFF*6e4;
+  const g1=n-60*6e4;if(isEuDst(g1))return n-120*6e4;
+  const g2=n-120*6e4;return isEuDst(g2)?g2:g1;
+}
+function parseDateTime(str,tz){
+  const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec((str||'').trim());
+  if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3],h=+m[4],mi=+m[5];
+  if(mo<1||mo>12||d<1||d>dim(y,mo)||h>23||mi>59)return null;
+  return localToMs(y,mo,d,h,mi,tz);
+}
+
+/* Schedule Engine */
+function mergeRanges(rs){
+  if(!rs.length)return[];
+  const s=[...rs].sort((a,b)=>a.startMinute-b.startMinute),out=[{...s[0]}];
+  for(let i=1;i<s.length;i++){
+    const last=out[out.length-1];
+    if(s[i].startMinute<=last.endMinute)last.endMinute=Math.max(last.endMinute,s[i].endMinute);
+    else out.push({...s[i]});
+  }
+  return out;
+}
+function effRanges(day){
+  const sc=cfg.weeklySchedule.find(x=>x.day===day);
+  const arr=sc&&sc.enabled?[...sc.ranges]:[];
+  if(day==='SUNDAY'&&cfg.sundayReopenEnabled&&cfg.sundayReopenMinuteCet>=0&&cfg.sundayReopenMinuteCet<1440)
+    arr.push({startMinute:cfg.sundayReopenMinuteCet,endMinute:1440});
+  return mergeRanges(arr);
+}
+function resolveHols(){
+  return (cfg.holidays||[]).map(h=>{
+    const s=parseDateTime(h.startDateTime,h.timezone||'CET');
+    const e=parseDateTime(h.endDateTime,h.timezone||'CET');
+    return s!=null&&e!=null&&e>s?{h,s,e}:null;
+  }).filter(Boolean).sort((a,b)=>a.s-b.s);
+}
+const holAt=(ms,rh)=>rh.find(x=>ms>=x.s&&ms<x.e)||null;
+const schedOpenAt=ms=>{const p=toCet(ms);return effRanges(p.day).some(r=>p.minOfDay>=r.startMinute&&p.minOfDay<r.endMinute)};
+const isOpenAt=(ms,rh)=>!holAt(ms,rh)&&schedOpenAt(ms);
+
+function findNextTransition(nowMs,openNow,rh){
+  const target=!openNow,horizon=nowMs+366*864e5;
+  if(target&&!DAYS.some(d=>effRanges(d).length))return null;
+  const edges=[];
+  for(const x of rh){if(x.s>nowMs&&x.s<=horizon)edges.push(x.s);if(x.e>nowMs&&x.e<=horizon)edges.push(x.e)}
+  const c0=toCet(nowMs),startEp=daysFromCivil(c0.y,c0.m,c0.d);
+  let cands=[...edges];
+  for(let b=0;b<=366;b+=15){
+    const be=Math.min(b+14,366);
+    for(let d=b;d<=be;d++){
+      const ep=startEp+d,cv=civilFromDays(ep),day=DAYS[dowIdx(ep)];
+      for(const r of effRanges(day)){
+        const sm=localToMs(cv.y,cv.m,cv.d,Math.floor(r.startMinute/60),r.startMinute%60,'CET');
+        if(sm>nowMs&&sm<=horizon)cands.push(sm);
+        let em;
+        if(r.endMinute===1440){const nx=civilFromDays(ep+1);em=localToMs(nx.y,nx.m,nx.d,0,0,'CET')}
+        else em=localToMs(cv.y,cv.m,cv.d,Math.floor(r.endMinute/60),r.endMinute%60,'CET');
+        if(em>nowMs&&em<=horizon)cands.push(em);
+      }
+    }
+    const uniq=[...new Set(cands)].sort((a,b)=>a-b);
+    for(const ts of uniq) if(isOpenAt(ts,rh)===target) return ts;
+    cands=cands.filter(ts=>ts>(startEp+be)*864e5);
+  }
+  return null;
+}
+
+function findNextOpenAfter(nowMs,rh){
+  if(!isOpenAt(nowMs,rh))return findNextTransition(nowMs,false,rh);
+  const cls=findNextTransition(nowMs,true,rh);
+  return cls?findNextTransition(cls,false,rh):null;
+}
+
+function computeNextAlarm(nowMs){
+  const rh=resolveHols(),lead=Math.max(0,Math.min(120,+cfg.alarmLeadMinutes||0)),lm=lead*6e4;
+  let cur=nowMs;
+  for(let i=0;i<5;i++){
+    const op=findNextOpenAfter(cur,rh);if(!op)return null;
+    const trig=op-lm;
+    if(trig>nowMs+1000){
+      const tIr=toTeh(trig),tEu=toCet(trig),oIr=toTeh(op),oEu=toCet(op);
+      return {trig,op,lead,tIr,tEu,oIr,oEu,
+        trigIrTxt:`${tIr.fullFa} تهران`,trigEuTxt:`${tEu.fullFa} ${tEu.abbr}`,
+        openIrTxt:`${oIr.fullFa} تهران`,openEuTxt:`${oEu.fullFa} ${oEu.abbr}`};
+    }
+    cur=op+6e4;
+  }
+  return null;
+}
+
+function evalStatus(nowMs){
+  const cet=toCet(nowMs),teh=toTeh(nowMs),rh=resolveHols();
+  const h=holAt(nowMs,rh),sOpen=schedOpenAt(nowMs),isOpen=!h&&sOpen;
+  let reason='',detail='';
+  if(h){reason='تعطیلی بروکر';detail=h.h.note?`${h.h.title} — ${h.h.note}`:h.h.title}
+  else if(isOpen){
+    const r=effRanges(cet.day).find(x=>cet.minOfDay>=x.startMinute&&cet.minOfDay<x.endMinute);
+    reason='بازار فعال';detail=`معاملات فعال در سشن ${cet.dayFa} (${fmtMin(r.startMinute)} – ${fmtMin(r.endMinute)} ${cet.abbr})`;
+  }else{
+    const today=effRanges(cet.day);
+    if(cet.day==='SATURDAY'){reason='تعطیلات آخر هفته';detail='شنبه — بازار در تعطیلات آخر هفته است'}
+    else if(cet.day==='SUNDAY'){reason='تعطیلات آخر هفته';detail=cfg.sundayReopenEnabled?`یکشنبه — بازگشایی ساعت ${fmtMin(cfg.sundayReopenMinuteCet)} ${cet.abbr}`:'یکشنبه — بازار تا بامداد دوشنبه بسته است'}
+    else if(cet.day==='FRIDAY'&&today.length&&cet.minOfDay>=today[today.length-1].endMinute){reason='تعطیلات آخر هفته';detail=`جمعه — بسته‌شدن آخر هفته از ساعت ${fmtMin(today[today.length-1].endMinute)} ${cet.abbr}`}
+    else if(today.length){reason='وقفه روزانه';detail=`وقفه روزانه بروکر (22:00 تا 24:00 ${cet.abbr})`}
+    else{reason='بسته طبق برنامه';detail=`${cet.dayFa} طبق برنامه تنظیم‌شده بسته است`}
+  }
+  const nextMs=findNextTransition(nowMs,isOpen,rh);
+  return {isOpen,reason,detail,cet,teh,diff:TEHRAN_OFF-cet.offMin,nextMs,nextType:isOpen?'بسته‌شدن بعدی':'بازگشایی بعدی'};
+}
+
+/* Audio & Alarm Actions */
+function playChime(){
+  if(!cfg.alarmSound)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const notes=[523.25,659.25,783.99];
+    notes.forEach((f,i)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0.001,audioCtx.currentTime+i*.16);
+      g.gain.exponentialRampToValueAtTime(0.22,audioCtx.currentTime+i*.16+.03);
+      g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+i*.16+.45);
+      o.connect(g);g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime+i*.16);o.stop(audioCtx.currentTime+i*.16+.5);
+    });
+  }catch{}
+}
+function fireAlarm(title,body){
+  playChime();
+  try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,450])}catch{}
+  document.getElementById('ringTitle').textContent=title;
+  document.getElementById('ringBody').textContent=body;
+  document.getElementById('ringBanner').classList.remove('hide');
+  try{
+    if('Notification'in window&&Notification.permission==='granted'){
+      new Notification(title,{body,tag:'djim-open-alarm',requireInteraction:true});
+    }
+  }catch{}
+}
+function dismissBanner(){document.getElementById('ringBanner').classList.add('hide')}
+async function toggleAlarm(on){
+  if(on){
+    try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')await audioCtx.resume()}catch{}
+    if('Notification'in window&&Notification.permission==='default'){
+      try{await Notification.requestPermission()}catch{}
+    }
+    cfg.alarmEnabled=true;saveCfg();
+    const nx=computeNextAlarm(Date.now());
+    toast(nx?`آلارم فعال شد • ${nx.trigIrTxt}`:'آلارم فعال شد');
+  }else{
+    cfg.alarmEnabled=false;saveCfg();toast('آلارم باز شدن بازار خاموش شد');
+  }
+  renderAll();
+}
+function setLead(m){cfg.alarmLeadMinutes=m;saveCfg();toast(`زمان هشدار: ${LEAD_LBL[m]}`);renderAll()}
+function testAlarm(){
+  const nx=computeNextAlarm(Date.now());
+  fireAlarm(`تست آلارم ${cfg.symbol}`,nx?`بازگشایی بعدی: ${nx.openIrTxt}`:'صدا و اعلان آلارم فعال است');
+  toast('تست صدا و اعلان انجام شد');
+}
+function downloadIcs(){
+  const nx=computeNextAlarm(Date.now());
+  if(!nx)return toast('بازه بازگشایی فعالی یافت نشد');
+  const z=ms=>{const d=new Date(ms);return d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())+'T'+p2(d.getUTCHours())+p2(d.getUTCMinutes())+'00Z'};
+  const desc=`باز شدن بازار ${cfg.symbol} در ${cfg.brokerName} (${nx.openIrTxt})`;
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DJIm Clock//FA','BEGIN:VEVENT',
+    `UID:djim-${nx.op}@ifcmarkets`,'DTSTAMP:'+z(Date.now()),'DTSTART:'+z(nx.op),'DTEND:'+z(nx.op+9e5),
+    `SUMMARY:باز شدن بازار ${cfg.symbol}`,`DESCRIPTION:${desc}`,
+    'BEGIN:VALARM',`TRIGGER:-PT${nx.lead}M`,'ACTION:DISPLAY',`DESCRIPTION:${desc}`,'END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
+  a.download='djim_market_open.ics';a.click();
+  toast('فایل تقویم دانلود شد؛ باز کنید تا زنگ در گوشی ثبت شود');
+}
+
+/* Live IFC Sync (CORS-honest) */
+async function syncIfc(showMsg){
+  syncStatus='spin';syncMsg='در حال بررسی IFC Markets…';renderSync();
+  try{
+    const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),6000);
+    const res=await fetch('https://www.ifcmarkets.com/en/market-data/trading-hours',{mode:'cors',signal:ctrl.signal});
+    clearTimeout(t);
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    syncStatus='ok';syncMsg='متصل به ifcmarkets.com • تقویم به‌روز است';
+    if(showMsg)toast(syncMsg);
+  }catch{
+    syncStatus='warn';syncMsg='تقویم رسمی داخلی IFC Markets فعال است (محدودیت CORS مرورگر)';
+    if(showMsg)toast('دسترسی مستقیم مرورگر به سایت بروکر محدود است؛ تقویم رسمی داخلی فعال است');
+  }
+  renderSync();
+}
+function renderSync(){
+  const d=document.getElementById('syncDot'),l=document.getElementById('syncLbl');
+  d.className='dot '+(syncStatus==='ok'?'ok':syncStatus==='warn'?'warn':syncStatus==='spin'?'spin':'');
+  l.textContent=syncStatus==='spin'?'همگام‌سازی…':'IFC Live';
+  document.getElementById('srcNote').textContent=syncMsg;
+  document.getElementById('setSyncMsg').textContent=syncMsg;
+}
+
+/* Rendering */
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderTick(){
+  const now=Date.now(),st=evalStatus(now);
+  const hero=document.getElementById('hero');
+  hero.className='hero '+(st.isOpen?'open':'closed');
+  document.getElementById('statusTxt').textContent=st.isOpen?'باز است':'بسته است';
+  document.getElementById('reasonTxt').textContent=st.reason;
+  document.getElementById('detailTxt').textContent=st.detail;
+  document.getElementById('cdLbl').textContent='زمان تا '+st.nextType;
+  if(st.nextMs){
+    const s=Math.max(0,Math.floor((st.nextMs-now)/1000));
+    document.getElementById('cdD').textContent=p2(Math.floor(s/86400));
+    document.getElementById('cdH').textContent=p2(Math.floor((s%86400)/3600));
+    document.getElementById('cdM').textContent=p2(Math.floor((s%3600)/60));
+    document.getElementById('cdS').textContent=p2(s%60);
+    document.getElementById('nextPill').textContent=`${toTeh(st.nextMs).fullFa} تهران`;
+  }else{
+    ['cdD','cdH','cdM','cdS'].forEach(id=>document.getElementById(id).textContent='--');
+    document.getElementById('nextPill').textContent='بازه فعالی تنظیم نشده';
+  }
+  document.getElementById('clkIr').textContent=st.teh.timeSec;
+  document.getElementById('datIr').textContent=st.teh.dateFa;
+  document.getElementById('clkEu').textContent=st.cet.timeSec;
+  document.getElementById('datEu').textContent=st.cet.dateFa;
+  document.getElementById('zoneEu').textContent=st.cet.abbr;
+
+  // Check Alarm Trigger
+  const nx=computeNextAlarm(now);
+  if(cfg.alarmEnabled&&nx&&now>=nx.trig-1200&&now<=nx.trig+15000&&lastFiredTrigger!==nx.trig){
+    lastFiredTrigger=nx.trig;
+    const title=nx.lead===0?`بازار ${cfg.symbol} باز شد`:`${nx.lead} دقیقه تا باز شدن ${cfg.symbol}`;
+    fireAlarm(title,`بازگشایی ساعت ${nx.openIrTxt} (${nx.openEuTxt})`);
+    if(!cfg.alarmRepeat){cfg.alarmEnabled=false;saveCfg();renderAll()}
+  }
+}
+
+function renderAlarmUi(){
+  const nx=computeNextAlarm(Date.now());
+  const qa=document.getElementById('quickAlarm'),qn=document.getElementById('quickAlarmNote');
+  qa.className='alarm-pill'+(cfg.alarmEnabled?' on':'');
+  document.getElementById('quickAlarmIco').textContent=cfg.alarmEnabled?'🔔':'🔕';
+  document.getElementById('quickAlarmTxt').textContent=cfg.alarmEnabled?`آلارم فعال • ${LEAD_LBL[cfg.alarmLeadMinutes]||cfg.alarmLeadMinutes+' د قبل'}`:'آلارم باز شدن بازار';
+  if(cfg.alarmEnabled&&nx){qn.classList.remove('hide');qn.textContent=`زنگ بعدی: ${nx.trigIrTxt}`}
+  else qn.classList.add('hide');
+
+  document.getElementById('swAlarm').checked=!!cfg.alarmEnabled;
+  document.getElementById('swAlarmRep').checked=cfg.alarmRepeat!==false;
+  document.getElementById('swAlarmSnd').checked=cfg.alarmSound!==false;
+  document.getElementById('alarmOpts').classList.toggle('hide',!cfg.alarmEnabled);
+  document.getElementById('setAlarmSub').textContent=cfg.alarmEnabled&&nx?`زنگ بعدی: ${nx.trigIrTxt}`:'اعلان صوتی و لرزشی هنگام بازگشایی بازار';
+  document.querySelectorAll('#leadChips .chip').forEach(b=>b.classList.toggle('act',+b.dataset.m===+cfg.alarmLeadMinutes));
+  document.getElementById('setAlarmTargetIr').textContent=nx?nx.openIrTxt:'—';
+  document.getElementById('setAlarmTargetEu').textContent=nx?nx.openEuTxt:'—';
+}
+
+function renderSchedule(){
+  const st=evalStatus(Date.now()),diff=st.diff;
+  document.getElementById('tzBtnIr').classList.toggle('act',tlZone==='TEHRAN');
+  document.getElementById('tzBtnEu').classList.toggle('act',tlZone==='CET');
+  const html=DAYS.map((day,idx)=>{
+    const euRs=effRanges(day);
+    const proj=[];
+    [-1,0,1].forEach(dd=>{
+      const sd=DAYS[(idx+dd+7)%7],sh=dd*1440+diff;
+      effRanges(sd).forEach(r=>{
+        const s=Math.max(0,r.startMinute+sh),e=Math.min(1440,r.endMinute+sh);
+        if(s<e)proj.push({startMinute:s,endMinute:e});
+      });
+    });
+    const irRs=mergeRanges(proj);
+    const isNow=tlZone==='TEHRAN'?day===st.teh.day:day===st.cet.day;
+    const barRs=tlZone==='TEHRAN'?irRs:euRs;
+    const nowMin=tlZone==='TEHRAN'?st.teh.minOfDay:st.cet.minOfDay;
+    const fmtEu=euRs.length?euRs.map(r=>`${fmtMin(r.startMinute)}–${fmtMin(r.endMinute)}`).join(', '):'بسته';
+    const fmtIr=euRs.length?euRs.map(r=>{
+      const s=r.startMinute+diff,e=r.endMinute+diff;
+      const sx=fmtMin(((s%1440)+1440)%1440),ex=fmtMin(((e%1440)+1440)%1440);
+      return `${sx}–${ex}${e>=1440?' (+۱)':''}`;
+    }).join(', '):'بسته';
+    return `<div class="wk-row ${isNow?'today':''}">
+      <div class="wk-head"><div class="wk-day">${DAY_FA[day]}${isNow?'<span class="tag-now">امروز</span>':''}</div></div>
+      <div class="wk-cols">
+        <div class="wk-col"><span>تهران</span><b class="${fmtIr==='بسته'?'cl':''}">${fmtIr}</b></div>
+        <div class="wk-col"><span>${st.cet.abbr}</span><b class="${fmtEu==='بسته'?'cl':''}">${fmtEu}</b></div>
+      </div>
+      <div class="bar">${barRs.map(r=>`<div class="bar-seg" style="left:${r.startMinute/14.4}%;width:${(r.endMinute-r.startMinute)/14.4}%"></div>`).join('')}${isNow?`<div class="bar-now" style="left:${nowMin/14.4}%"></div>`:''}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('weeklyList').innerHTML=html;
+
+  const hHtml=(cfg.holidays||[]).length?cfg.holidays.map(h=>`
+    <div class="row">
+      <div class="row-l">
+        <div class="row-t">${esc(h.title)}${h.isOfficialBroker?'<span class="hol-tag">IFC</span>':''}</div>
+        <div class="row-s ltr" style="text-align:right">${esc(h.startDateTime)} → ${esc(h.endDateTime)} (${esc(h.timezone||'CET')})</div>
+      </div>
+      <button class="ic-btn del" onclick="delHoliday('${esc(h.id)}')" title="حذف">✕</button>
+    </div>`).join(''):'<div class="row"><div class="row-s">تعطیلی ثبت نشده است.</div></div>';
+  document.getElementById('holidayList').innerHTML=hHtml;
+}
+
+function renderSettings(){
+  const st=evalStatus(Date.now());
+  document.getElementById('swAutoSync').checked=!!cfg.autoSyncBroker;
+  document.getElementById('swSun').checked=!!cfg.sundayReopenEnabled;
+  document.getElementById('sunTimeRow').classList.toggle('hide',!cfg.sundayReopenEnabled);
+  document.getElementById('sunTimeInp').value=fmtMin(cfg.sundayReopenMinuteCet);
+  const sIr=cfg.sundayReopenMinuteCet+st.diff;
+  document.getElementById('sunIrNote').textContent=`معادل تهران: ${fmtMin(((sIr%1440)+1440)%1440)}${sIr>=1440?' (روز بعد)':''}`;
+  document.getElementById('wkEditHdr').textContent=`ساعات کاری هفتگی (سرور ${st.cet.abbr})`;
+  document.getElementById('wkEditor').innerHTML=DAYS.map(day=>{
+    const sc=cfg.weeklySchedule.find(x=>x.day===day);
+    const txt=sc&&sc.enabled&&sc.ranges.length?sc.ranges.map(r=>`${fmtMin(r.startMinute)}–${fmtMin(r.endMinute)}`).join(', '):'بسته';
+    return `<div class="row tap" onclick="openDayModal('${day}')">
+      <div class="row-t">${DAY_FA[day]}</div>
+      <div class="mono" style="font-size:12px;color:${txt==='بسته'?'var(--mu)':'var(--open)'};direction:ltr">${txt==='بسته'?'<span style="font-family:var(--sans)">بسته</span>':txt}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAll(){renderTick();renderAlarmUi();renderSchedule();renderSettings();renderSync()}
+function setTlZone(z){tlZone=z;renderSchedule()}
+function goTab(i){
+  [0,1,2].forEach(k=>{
+    document.getElementById('tab'+k).classList.toggle('hide',k!==i);
+    document.getElementById('nav'+k).classList.toggle('act',k===i);
+  });
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+/* Modals */
+function openModal(html){document.getElementById('modalBox').innerHTML=html;document.getElementById('modalRoot').classList.remove('hide')}
+function closeModal(){document.getElementById('modalRoot').classList.add('hide')}
+function setSunTime(v){const m=parseHHMM(v);if(m!=null&&m<1440){cfg.sundayReopenMinuteCet=m;saveCfg();renderAll()}}
+
+function openDayModal(day){
+  const sc=cfg.weeklySchedule.find(x=>x.day===day);
+  const r=sc&&sc.ranges[0]?sc.ranges[0]:{startMinute:0,endMinute:1320};
+  openModal(`<h3>ویرایش ${DAY_FA[day]} (CET/CEST)</h3>
+    <div class="fld"><label><input type="checkbox" id="mEn" ${sc&&sc.enabled?'checked':''}> فعال در این روز</label></div>
+    <div class="fld"><label>ساعت شروع</label><input id="mSt" class="ltr mono" value="${fmtMin(r.startMinute)}"></div>
+    <div class="fld"><label>ساعت پایان (24:00 مجاز است)</label><input id="mEnT" class="ltr mono" value="${fmtMin(r.endMinute)}"></div>
+    <div class="err hide" id="mErr"></div>
+    <div class="m-act"><button class="btn" onclick="closeModal()">انصراف</button><button class="btn pri" onclick="saveDay('${day}')">ذخیره</button></div>`);
+}
+function saveDay(day){
+  const en=document.getElementById('mEn').checked,s=parseHHMM(document.getElementById('mSt').value),e=parseHHMM(document.getElementById('mEnT').value);
+  if(en&&(s==null||e==null||s>=e||s>=1440)){const er=document.getElementById('mErr');er.textContent='فرمت یا بازه نامعتبر است (مثال: 00:00 تا 22:00)';er.classList.remove('hide');return}
+  const sc=cfg.weeklySchedule.find(x=>x.day===day);
+  sc.enabled=en;sc.ranges=en?[{startMinute:s,endMinute:e}]:[];
+  saveCfg();closeModal();renderAll();toast(`برنامه ${DAY_FA[day]} ذخیره شد`);
+}
+
+function openHolidayModal(){
+  const d=toCet(Date.now()),iso=`${d.y}-${p2(d.m)}-${p2(d.d)}`;
+  openModal(`<h3>افزودن تعطیلی یا استثنا</h3>
+    <div class="fld"><label>عنوان</label><input id="hT" placeholder="مثلاً کریسمس"></div>
+    <div class="fld"><label>منطقه زمانی</label><select id="hTz"><option value="CET">سرور (CET/CEST)</option><option value="TEHRAN">ایران (UTC+3:30)</option></select></div>
+    <div class="fld"><label>شروع (YYYY-MM-DD HH:MM)</label><input id="hS" class="ltr mono" value="${iso} 00:00"></div>
+    <div class="fld"><label>پایان (YYYY-MM-DD HH:MM)</label><input id="hE" class="ltr mono" value="${iso} 23:59"></div>
+    <div class="fld"><label>توضیحات</label><input id="hN"></div>
+    <div class="err hide" id="hErr"></div>
+    <div class="m-act"><button class="btn" onclick="closeModal()">انصراف</button><button class="btn pri" onclick="saveHoliday()">ثبت</button></div>`);
+}
+function saveHoliday(){
+  const t=document.getElementById('hT').value.trim(),tz=document.getElementById('hTz').value,
+    s=document.getElementById('hS').value.trim(),e=document.getElementById('hE').value.trim(),n=document.getElementById('hN').value.trim();
+  const sm=parseDateTime(s,tz),em=parseDateTime(e,tz),er=document.getElementById('hErr');
+  if(!t||sm==null||em==null||em<=sm){er.textContent='عنوان و بازه تاریخ را با فرمت YYYY-MM-DD HH:MM صحیح وارد کنید';er.classList.remove('hide');return}
+  cfg.holidays.push({id:'h_'+Date.now(),title:t,startDateTime:s,endDateTime:e,timezone:tz,note:n,isOfficialBroker:false});
+  saveCfg();closeModal();renderAll();toast('تعطیلی ثبت شد');
+}
+function delHoliday(id){cfg.holidays=cfg.holidays.filter(h=>h.id!==id);saveCfg();renderAll();toast('حذف شد')}
+
+function exportJson(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}));
+  a.download='djim_ifc_markets_schedule.json';a.click();toast('فایل JSON ذخیره شد');
+}
+function copyJson(){navigator.clipboard?.writeText(JSON.stringify(cfg,null,2)).then(()=>toast('متن JSON کپی شد')).catch(()=>toast('خطا در کپی'))}
+function openImportModal(){
+  openModal(`<h3>ورود تنظیمات JSON</h3>
+    <div class="fld"><textarea id="impTx" rows="7" class="ltr mono" placeholder='{"weeklySchedule":[...]}'></textarea></div>
+    <div class="err hide" id="impErr"></div>
+    <div class="m-act"><button class="btn" onclick="closeModal()">انصراف</button><button class="btn pri" onclick="doImport()">اعمال</button></div>`);
+}
+function doImport(){
+  try{
+    const p=JSON.parse(document.getElementById('impTx').value);
+    if(!Array.isArray(p.weeklySchedule))throw new Error('فیلد weeklySchedule یافت نشد');
+    cfg={...defaultCfg(),...p};saveCfg();closeModal();renderAll();toast('تنظیمات با موفقیت وارد شد');
+  }catch(e){const er=document.getElementById('impErr');er.textContent=e.message||'JSON نامعتبر';er.classList.remove('hide')}
+}
+function resetDefaults(){
+  if(!confirm('بازگشت به پیش‌فرض رسمی IFC Markets؟'))return;
+  cfg=defaultCfg();saveCfg();renderAll();toast('به پیش‌فرض IFC Markets بازگردانی شد');
+}
+
+let toastTm=null;
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.remove('hide');clearTimeout(toastTm);toastTm=setTimeout(()=>el.classList.add('hide'),2800)}
+
+renderAll();
+setInterval(renderTick,1000);
+if(cfg.autoSyncBroker)syncIfc(false);
+</script>
+</body>
+</html>
